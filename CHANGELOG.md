@@ -7,6 +7,10 @@ For more details, please refer to `PackageReleaseNotes.txt` on a per assembly ba
 > [!NOTE]
 > Changelog entries prior to version 8.4.0 was migrated from previous versions of Cuemon.Extensions.Xunit, Cuemon.Extensions.Xunit.Hosting, and Cuemon.Extensions.Xunit.Hosting.AspNetCore.
 
+## [13.0.1] - 2026-12-10
+
+This is a service update that focuses on package dependencies.
+
 ## [13.0.0] - 2026-11-11
 
 This is a major release that adds .NET 11 targets and removes .NET 9 targets. It also adds priority-based test method ordering, updates dependencies and test infrastructure, and fixes deferred host cancellation, host-abort handling, and documentation asset caching.
