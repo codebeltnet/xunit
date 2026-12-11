@@ -3,6 +3,9 @@
   "examples": [
     {
       "id": "00acdae546dce87b654496e1",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.ManagedWebMinimalHostFixture#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.ManagedWebMinimalHostFixture",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -26,6 +29,9 @@
     },
     {
       "id": "0308118a47b5c02daa7b32be",
+      "exampleId": "Codebelt.Extensions.Xunit.TestOutputHelperExtensions.WriteLines``1(Xunit.ITestOutputHelper,System.Collections.Generic.IEnumerable{``0})#1",
+      "uid": "Codebelt.Extensions.Xunit.TestOutputHelperExtensions.WriteLines``1(Xunit.ITestOutputHelper,System.Collections.Generic.IEnumerable{``0})",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -45,6 +51,9 @@
     },
     {
       "id": "038a1c806225b412a6f986c1",
+      "exampleId": "Codebelt.Extensions.Xunit.WildcardOptions#1",
+      "uid": "Codebelt.Extensions.Xunit.WildcardOptions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -60,6 +69,55 @@
           "xunit.v3@4.0.3"
         ],
         "source": "using Codebelt.Extensions.Xunit;\nusing Xunit;\n\nnamespace Example.Tests;\n\npublic class WildcardExampleTest : Test\n{\n    public WildcardExampleTest(ITestOutputHelper output) : base(output) { }\n\n    [Fact]\n    public void ShouldMatchConfiguredPattern()\n    {\n        var options = new WildcardOptions { ThrowOnNoMatch = true };\n        Assert.True(Match(\"cache*\", \"cached\", setup => setup.ThrowOnNoMatch = options.ThrowOnNoMatch));\n    }\n}"
+      }
+    },
+    {
+      "id": "06761bc53f151106a41e6dcf",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.ManagedHostFixture#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.ManagedHostFixture",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Xunit.Hosting@13.0.0",
+          "Microsoft.Extensions.Hosting@10.0.15",
+          "xunit.v3@4.0.3"
+        ],
+        "source": "using System.Threading;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.Xunit.Hosting;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\nusing Xunit;\n\nnamespace HostFixtureTests;\n\npublic class BackgroundServiceTest : HostTest<ManagedHostFixture>\n{\n    public BackgroundServiceTest(ManagedHostFixture hostFixture, ITestOutputHelper output) : base(hostFixture, output)\n    {\n    }\n\n    public override void ConfigureServices(IServiceCollection services)\n    {\n        services.AddHostedService<TestWorker>();\n        services.AddXunitTestLogging();\n    }\n\n    [Fact]\n    public void Host_ShouldBeRunning()\n    {\n        Assert.NotNull(Host);\n        var lifetime = Host.Services.GetRequiredService<IHostApplicationLifetime>();\n        Assert.True(lifetime.ApplicationStarted.IsCancellationRequested);\n    }\n}\n\npublic class TestWorker : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        while (!stoppingToken.IsCancellationRequested)\n        {\n            await Task.Delay(100, stoppingToken);\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "0688443313b44b8224382a41",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.SelfManagedWebHostFixture#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.SelfManagedWebHostFixture",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Xunit.Hosting.AspNetCore@13.0.0",
+          "Microsoft.Extensions.Hosting@11.0.1"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Net.Http;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.Xunit.Hosting.AspNetCore;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Http;\nusing Microsoft.AspNetCore.TestHost;\nusing Microsoft.Extensions.Hosting;\n\nnamespace Codebelt.Extensions.Xunit.Hosting.AspNetCore;\n\npublic class Program\n{\n    public static async Task Main(string[] args)\n    {\n        using var host = WebHostTestFactory.Create(\n            pipelineSetup: app => app.Run(context =>\n                context.Response.WriteAsync(\"started on demand\")),\n            hostFixture: new SelfManagedWebHostFixture());\n\n        await host.Host.StartAsync().ConfigureAwait(false);\n        using var client = host.Host.GetTestClient();\n\n        Console.WriteLine(await client.GetStringAsync(\"/\").ConfigureAwait(false));\n    }\n}"
       }
     },
     {
@@ -86,6 +144,9 @@
     },
     {
       "id": "10457ac34cce1cbadb26aee1",
+      "exampleId": "Codebelt.Extensions.Xunit.TestOutputHelperExtensions.WriteLines``1(Xunit.ITestOutputHelper,``0[])#1",
+      "uid": "Codebelt.Extensions.Xunit.TestOutputHelperExtensions.WriteLines``1(Xunit.ITestOutputHelper,``0[])",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -105,6 +166,9 @@
     },
     {
       "id": "1130af506703020850fdadea",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.GenericHostFixtureExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.GenericHostFixtureExtensions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -125,6 +189,9 @@
     },
     {
       "id": "18b0746bf3da1d84f81b5274",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.ServiceCollectionExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -145,6 +212,9 @@
     },
     {
       "id": "1e869fe39c4833386733c21f",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.MinimalWebHostTestFactory#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.MinimalWebHostTestFactory",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -168,6 +238,9 @@
     },
     {
       "id": "1ec9196292addaca42a7eef1",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.ManagedApplicationFixture`1#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.ManagedApplicationFixture`1",
+      "fenceOrdinal": 1,
       "strategy": "repository",
       "transports": [
         "native",
@@ -182,6 +255,9 @@
     },
     {
       "id": "21b422ce67f920d801901db0",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.BlockingManagedWebHostFixture#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.BlockingManagedWebHostFixture",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -205,6 +281,9 @@
     },
     {
       "id": "38b60f4b4c1a588bbefe92f1",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebApplicationTestFactory#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebApplicationTestFactory",
+      "fenceOrdinal": 1,
       "strategy": "repository",
       "transports": [
         "native",
@@ -241,6 +320,9 @@
     },
     {
       "id": "3c3b98167b30d6985017ec27",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.SelfManagedWebMinimalHostFixture#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.SelfManagedWebMinimalHostFixture",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -264,7 +346,35 @@
       }
     },
     {
+      "id": "3dec652b1568595c3826d415",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.Http.Features.FakeHttpResponseFeature#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.Http.Features.FakeHttpResponseFeature",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Xunit.Hosting.AspNetCore@13.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Xunit.Hosting.AspNetCore.Http.Features;\n\nnamespace WebFixtureTests;\n\npublic class ResponseFeatureExample\n{\n    public void Demonstrate()\n    {\n        var response = new FakeHttpResponseFeature { StatusCode = 201 };\n        Console.WriteLine(response.StatusCode);\n    }\n}\n\ninternal static class RunExample\n{\n    static void Main()\n    {\n        new ResponseFeatureExample().Demonstrate();\n    }\n}"
+      }
+    },
+    {
       "id": "45fcccef5fc861315b50c55e",
+      "exampleId": "Codebelt.Extensions.Xunit.TestOutputHelperExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.TestOutputHelperExtensions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -284,6 +394,9 @@
     },
     {
       "id": "4c5e94adccd20cab4da52078",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.ManagedWebApplicationFixture`1#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.ManagedWebApplicationFixture`1",
+      "fenceOrdinal": 1,
       "strategy": "repository",
       "transports": [
         "native",
@@ -298,6 +411,9 @@
     },
     {
       "id": "513a785b0e0abbe2284270b9",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.LoggerExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.LoggerExtensions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -318,6 +434,9 @@
     },
     {
       "id": "515575be5bb7683cac9903a5",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.SelfManagedHostFixture#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.SelfManagedHostFixture",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -338,6 +457,9 @@
     },
     {
       "id": "545543e49c6bf054a9e06186",
+      "exampleId": "Codebelt.Extensions.Xunit.TestOutputHelperAccessor#1",
+      "uid": "Codebelt.Extensions.Xunit.TestOutputHelperAccessor",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -357,6 +479,9 @@
     },
     {
       "id": "549c3e82bd0bcb99e9f05bfa",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebApplicationFixtureExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebApplicationFixtureExtensions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -380,6 +505,9 @@
     },
     {
       "id": "578d467fd203f66cc41b0364",
+      "exampleId": "Codebelt.Extensions.Xunit.TestOutputHelperExtensions.WriteLines(Xunit.ITestOutputHelper,System.Object[])#1",
+      "uid": "Codebelt.Extensions.Xunit.TestOutputHelperExtensions.WriteLines(Xunit.ITestOutputHelper,System.Object[])",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -399,6 +527,9 @@
     },
     {
       "id": "5e35a33e56470f93afbedf19",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.ServiceProviderExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.ServiceProviderExtensions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -415,6 +546,29 @@
           "xunit.v3@4.0.3"
         ],
         "source": "using System;\nusing Codebelt.Extensions.Xunit.Hosting;\nusing Microsoft.Extensions.DependencyInjection;\nusing Xunit;\n\nnamespace HostFixtureTests;\n\npublic class ServiceResolver\n{\n    public T Resolve<T>(IServiceProvider provider) where T : notnull\n    {\n        return provider.GetRequiredScopedService<T>();\n    }\n}\n\npublic sealed class RunExample\n{\n    [Fact]\n    public void ExercisesExample()\n    {\n        var services = new ServiceCollection();\n        services.AddScoped(_ => new object());\n        using var provider = services.BuildServiceProvider(new ServiceProviderOptions\n        {\n            ValidateScopes = true\n        });\n        Assert.NotSame(new ServiceResolver().Resolve<object>(provider), new ServiceResolver().Resolve<object>(provider));\n    }\n}"
+      }
+    },
+    {
+      "id": "614d5d0ba6913aac48c23745",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.ManagedMinimalHostFixture#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.ManagedMinimalHostFixture",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Xunit.Hosting@13.0.0",
+          "Microsoft.Extensions.Hosting@10.0.15",
+          "xunit.v3@4.0.3"
+        ],
+        "source": "using Codebelt.Extensions.Xunit.Hosting;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\nusing Xunit;\n\nnamespace HostFixtureTests;\n\npublic class MinimalWorkerTest : MinimalHostTest<ManagedMinimalHostFixture>\n{\n    public MinimalWorkerTest(ManagedMinimalHostFixture hostFixture, ITestOutputHelper output) : base(hostFixture, output)\n    {\n    }\n\n    protected override void ConfigureHost(IHostApplicationBuilder hb)\n    {\n        hb.Services.AddSingleton<MetricsTracker>();\n        hb.Services.AddXunitTestLogging();\n    }\n\n    [Fact]\n    public void Host_ShouldNotBeNull()\n    {\n        Assert.NotNull(Host);\n        var lifetime = Host.Services.GetRequiredService<IHostApplicationLifetime>();\n        Assert.True(lifetime.ApplicationStarted.IsCancellationRequested);\n        Assert.Same(\n            Host.Services.GetRequiredService<MetricsTracker>(),\n            Host.Services.GetRequiredService<MetricsTracker>());\n    }\n}\n\npublic class MetricsTracker;"
       }
     },
     {
@@ -439,6 +593,9 @@
     },
     {
       "id": "782f24d34260070258f6d164",
+      "exampleId": "Codebelt.Extensions.Xunit.PriorityTestMethodOrderer#1",
+      "uid": "Codebelt.Extensions.Xunit.PriorityTestMethodOrderer",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -457,7 +614,35 @@
       }
     },
     {
+      "id": "7db9e79120d621327c8738b3",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.Http.FakeHttpContextAccessor#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.Http.FakeHttpContextAccessor",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Xunit.Hosting.AspNetCore@13.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Xunit.Hosting.AspNetCore.Http;\n\nnamespace WebFixtureTests;\n\npublic class HttpContextExample\n{\n    public void Demonstrate()\n    {\n        var accessor = new FakeHttpContextAccessor();\n        Console.WriteLine(accessor.HttpContext.Request.Method);\n        Console.WriteLine(accessor.HttpContext.Request.Path);\n    }\n}\n\ninternal static class RunExample\n{\n    static void Main()\n    {\n        new HttpContextExample().Demonstrate();\n    }\n}"
+      }
+    },
+    {
       "id": "812efaa205554c7bdcd80831",
+      "exampleId": "Codebelt.Extensions.Xunit.PriorityAttribute#1",
+      "uid": "Codebelt.Extensions.Xunit.PriorityAttribute",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -477,6 +662,9 @@
     },
     {
       "id": "90a8cd444bd08a0115613e58",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.ApplicationTestFactory#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.ApplicationTestFactory",
+      "fenceOrdinal": 1,
       "strategy": "repository",
       "transports": [
         "native",
@@ -491,6 +679,9 @@
     },
     {
       "id": "927ca9f6a3bf893bc52887f4",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.ManagedWebHostFixture#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.ManagedWebHostFixture",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -514,6 +705,9 @@
     },
     {
       "id": "947406357e3e26b26a71a538",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.HttpClientExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.HttpClientExtensions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -538,6 +732,9 @@
     },
     {
       "id": "9a558a9a581c6b11ccb28057",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.XunitTestLoggerEntry#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.XunitTestLoggerEntry",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -558,6 +755,9 @@
     },
     {
       "id": "9cdeb08f8ba8f3b361a98c58",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.HostTestFactory#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.HostTestFactory",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -578,6 +778,9 @@
     },
     {
       "id": "a31971b360a8c557b87f6684",
+      "exampleId": "Codebelt.Extensions.Xunit.InMemoryTestStore`1#1",
+      "uid": "Codebelt.Extensions.Xunit.InMemoryTestStore`1",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -596,7 +799,30 @@
       }
     },
     {
+      "id": "aa478d74f298d8c98e6cd1bf",
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Xunit.Hosting@13.0.0",
+          "Microsoft.Extensions.Hosting@10.0.15",
+          "xunit.v3@4.0.3"
+        ],
+        "source": "using System.Threading;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.Xunit.Hosting;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\nusing Xunit;\n\nnamespace HostFixtureTests;\n\npublic class BackgroundServiceTest : HostTest<ManagedHostFixture>\n{\n    public BackgroundServiceTest(ManagedHostFixture hostFixture, ITestOutputHelper output) : base(hostFixture, output)\n    {\n    }\n\n    public override void ConfigureServices(IServiceCollection services)\n    {\n        services.AddHostedService<TestWorker>();\n        services.AddXunitTestLogging();\n    }\n\n    [Fact]\n    public void Host_ShouldBeRunning()\n    {\n        Assert.NotNull(Host);\n    }\n}\n\npublic class TestWorker : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        while (!stoppingToken.IsCancellationRequested)\n        {\n            await Task.Delay(100, stoppingToken);\n        }\n    }\n}"
+      }
+    },
+    {
       "id": "b4149382f121a5ffc3c057df",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.SelfManagedMinimalHostFixture#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.SelfManagedMinimalHostFixture",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -617,6 +843,9 @@
     },
     {
       "id": "becb2fe7446fc1571dc86953",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.MinimalHostFixtureExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.MinimalHostFixtureExtensions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -637,6 +866,9 @@
     },
     {
       "id": "d565f9c40d015b247963fdee",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.HostBuilderApplicationExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.HostBuilderApplicationExtensions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -660,6 +892,9 @@
     },
     {
       "id": "d71e8ed85f1221cb41308b31",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebHostTestFactory#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebHostTestFactory",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -683,6 +918,9 @@
     },
     {
       "id": "dd2fa1a038dbc1220b366a53",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebMinimalHostFixtureExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebMinimalHostFixtureExtensions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -706,6 +944,9 @@
     },
     {
       "id": "dfdd064179bf4643e1a0b2bf",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebHostFixtureExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebHostFixtureExtensions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -729,6 +970,9 @@
     },
     {
       "id": "e3f79d1c0f2fa85276cee2fb",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.MinimalHostTestFactory#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.MinimalHostTestFactory",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -748,6 +992,9 @@
     },
     {
       "id": "e7dbb5ba733b205469239b03",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.ApplicationFixtureExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.ApplicationFixtureExtensions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -764,6 +1011,31 @@
           "xunit.v3@4.0.3"
         ],
         "source": "using Codebelt.Extensions.Xunit.Hosting;\nusing Xunit;\n\nnamespace HostFixtureTests;\n\npublic class HostStateGuard\n{\n    public bool EnsureFixtureIsReady<TEntryPoint>(IApplicationFixture<TEntryPoint> fixture) where TEntryPoint : class\n    {\n        return fixture.HasValidState<TEntryPoint>();\n    }\n}\n\npublic sealed class RunExample\n{\n    [Fact]\n    public void ExercisesExample()\n    {\n        using var fixture = new ManagedApplicationFixture<RunExample>();\n        Assert.False(new HostStateGuard().EnsureFixtureIsReady(fixture));\n    }\n}"
+      }
+    },
+    {
+      "id": "ed61ce26fa90b8f1f941d3f9",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.Http.Features.FakeHttpRequestFeature#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.Http.Features.FakeHttpRequestFeature",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Xunit.Hosting.AspNetCore@13.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Xunit.Hosting.AspNetCore.Http.Features;\n\nnamespace WebFixtureTests;\n\npublic class RequestFeatureExample\n{\n    public void Demonstrate()\n    {\n        var request = new FakeHttpRequestFeature { Method = \"POST\", Path = \"/orders\" };\n        Console.WriteLine(request.Method);\n        Console.WriteLine(request.Path);\n    }\n}\n\ninternal static class RunExample\n{\n    static void Main()\n    {\n        new RequestFeatureExample().Demonstrate();\n    }\n}"
       }
     },
     {
@@ -791,6 +1063,9 @@
     },
     {
       "id": "f3c0856195727da12ff2925f",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.ServiceCollectionExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -835,6 +1110,9 @@
     },
     {
       "id": "ff2e361441bdc3028ab188a9",
+      "exampleId": "Codebelt.Extensions.Xunit.Hosting.ApplicationHostFactory#1",
+      "uid": "Codebelt.Extensions.Xunit.Hosting.ApplicationHostFactory",
+      "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
         "native",
@@ -850,26 +1128,6 @@
           "Microsoft.Extensions.Hosting@10.0.15"
         ],
         "source": "using System;\nusing Codebelt.Extensions.Xunit.Hosting;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\n\nnamespace WorkerApp.Tests;\n\npublic sealed class ApplicationHostFactoryExample\n{\n    public string GetTestIdentity()\n    {\n        using IHost host = ApplicationHostFactory.Create<WorkerProgram>(builder =>\n        {\n            builder.ConfigureServices(services =>\n                services.AddSingleton(new WorkerIdentity(\"Test inventory worker\")));\n        });\n\n        var identity = host.Services.GetRequiredService<WorkerIdentity>();\n        return identity.Name;\n    }\n}\n\npublic sealed record WorkerIdentity(string Name);\n\npublic sealed class WorkerProgram\n{\n    public static IHostBuilder CreateHostBuilder(string[] args)\n    {\n        return Host.CreateDefaultBuilder(args);\n    }\n\n    public static void Main(string[] args)\n    {\n        var identity = new ApplicationHostFactoryExample().GetTestIdentity();\n        if (identity != \"Test inventory worker\")\n        {\n            throw new InvalidOperationException(identity);\n        }\n\n        Console.WriteLine(identity);\n    }\n}"
-      }
-    },
-    {
-      "id": "aa478d74f298d8c98e6cd1bf",
-      "strategy": "standalone",
-      "transports": [
-        "native",
-        "docker"
-      ],
-      "image": "codebeltnet/csrun:10",
-      "manifest": {
-        "schemaVersion": 1,
-        "mode": "test",
-        "framework": "net10.0",
-        "dependsOn": [
-          "Codebelt.Extensions.Xunit.Hosting@13.0.0",
-          "Microsoft.Extensions.Hosting@10.0.15",
-          "xunit.v3@4.0.3"
-        ],
-        "source": "using System.Threading;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.Xunit.Hosting;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\nusing Xunit;\n\nnamespace HostFixtureTests;\n\npublic class BackgroundServiceTest : HostTest<ManagedHostFixture>\n{\n    public BackgroundServiceTest(ManagedHostFixture hostFixture, ITestOutputHelper output) : base(hostFixture, output)\n    {\n    }\n\n    public override void ConfigureServices(IServiceCollection services)\n    {\n        services.AddHostedService<TestWorker>();\n        services.AddXunitTestLogging();\n    }\n\n    [Fact]\n    public void Host_ShouldBeRunning()\n    {\n        Assert.NotNull(Host);\n    }\n}\n\npublic class TestWorker : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        while (!stoppingToken.IsCancellationRequested)\n        {\n            await Task.Delay(100, stoppingToken);\n        }\n    }\n}"
       }
     }
   ]
