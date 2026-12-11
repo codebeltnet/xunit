@@ -19,9 +19,9 @@ try {
     $version = Invoke-Checked minver -i -t v -v w
     New-Item -ItemType Directory -Path $work, $outputRoot -Force | Out-Null
 
-    # Stage authored inputs (no host bin/obj) plus the generated run-action scripts and signing key.
+    # Stage authored inputs (no host bin/obj) plus generated run-action scripts, the ignored NuGet page and the signing key.
     & (Join-Path $PSScriptRoot 'BuildRunActions.ps1')
-    $inputs = @(Invoke-Checked git -c core.quotePath=false ls-files --cached --others --exclude-standard) + '.docfx/run-actions'
+    $inputs = @(Invoke-Checked git -c core.quotePath=false ls-files --cached --others --exclude-standard) + '.docfx/run-actions', '.docfx/packages'
     $signed = Test-Path -LiteralPath xunit.snk -PathType Leaf
     if ($signed) { $inputs += 'xunit.snk' }
     [IO.File]::WriteAllText("$work/inputs.txt", (@($inputs | Where-Object { Test-Path -LiteralPath $_ }) -join "`n"))
@@ -39,7 +39,7 @@ try {
 
     # BuildKit reads <Dockerfile>.dockerignore, keeping the context to site/ and nginx.conf.
     Set-Content -LiteralPath "$work/framework-views.Dockerfile.dockerignore" -Value '*', '!site/', '!nginx.conf'
-    Invoke-Checked docker buildx build -t "xunit-docfx:$version" --platform linux/arm64,linux/amd64 --load `
+    Invoke-Checked docker buildx build -t "xunit-docfx:$version" --platform 'linux/arm64,linux/amd64' --load `
         -f "$work/framework-views.Dockerfile" $outputRoot
 }
 finally {
