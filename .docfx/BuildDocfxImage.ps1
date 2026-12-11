@@ -21,7 +21,7 @@ try {
 
     # Stage authored inputs (no host bin/obj) plus generated run-action scripts, the ignored NuGet page and the signing key.
     & (Join-Path $PSScriptRoot 'BuildRunActions.ps1')
-    $inputs = @(Invoke-Checked git -c core.quotePath=false ls-files --cached --others --exclude-standard) + '.docfx/run-actions', '.docfx/packages'
+    $inputs = @(Invoke-Checked git -c core.quotePath=false ls-files --cached --others --exclude-standard) + '.docfx/run-actions'
     $signed = Test-Path -LiteralPath xunit.snk -PathType Leaf
     if ($signed) { $inputs += 'xunit.snk' }
     [IO.File]::WriteAllText("$work/inputs.txt", (@($inputs | Where-Object { Test-Path -LiteralPath $_ }) -join "`n"))
