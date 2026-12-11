@@ -363,6 +363,7 @@ MigrationBackup/
 FodyWeavers.xsd
 
 # DocFx
+!/.docfx/packages/**
 /.docfx/wwwroot
 /.docfx/api/**/*.yml
 /.docfx/**/*.manifest
