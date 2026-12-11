@@ -13,10 +13,7 @@
       ],
       "dest": "api",
       "memberLayout": "separatePages",
-      "filter": "filterConfig.yml",
-      "properties": {
-        "TargetFramework": "net10.0"
-      }
+      "filter": "filterConfig.yml"
     }
   ],
   "build": {
