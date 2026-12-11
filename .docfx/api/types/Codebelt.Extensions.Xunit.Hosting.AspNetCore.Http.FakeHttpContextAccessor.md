@@ -18,6 +18,7 @@ public class HttpContextExample
     {
         var accessor = new FakeHttpContextAccessor();
         Console.WriteLine(accessor.HttpContext.Request.Method);
+        Console.WriteLine(accessor.HttpContext.Request.Path);
     }
 }
 
@@ -31,5 +32,5 @@ internal static class RunExample
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="3a1dbfc0e010519636b7091e"><a href="~/run-actions/3a1dbfc0e010519636b7091e/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/3a1dbfc0e010519636b7091e/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="7db9e79120d621327c8738b3"><a href="~/run-actions/7db9e79120d621327c8738b3/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/7db9e79120d621327c8738b3/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->
