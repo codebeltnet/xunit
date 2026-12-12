@@ -1,0 +1,6 @@
+{
+  "Codebelt.Extensions.Xunit": true,
+  "Codebelt.Extensions.Xunit.App": false,
+  "Codebelt.Extensions.Xunit.Hosting": true,
+  "Codebelt.Extensions.Xunit.Hosting.AspNetCore": true
+}

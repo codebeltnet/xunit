@@ -5,7 +5,18 @@ on:
     types: [published]
 
 jobs:
+  assurance:
+    if: github.event.release.prerelease == false
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/assurance.yml
+    with:
+      tag: ${{ github.event.release.tag_name }}
+      sha: ${{ github.sha }}
+
   dispatch:
+    needs: [assurance]
     if: github.event.release.prerelease == false
     runs-on: ubuntu-26.04
     permissions:

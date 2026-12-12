@@ -107,9 +107,19 @@ jobs:
             echo "- Released SHA: $object_sha"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  assurance:
+    needs: [resolve_release]
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/assurance.yml
+    with:
+      tag: ${{ needs.resolve_release.outputs.tag }}
+      sha: ${{ needs.resolve_release.outputs.sha }}
+
   promote_docfx_image:
     name: Promote the released DocFX OCI image to JCR
-    needs: [resolve_release]
+    needs: [resolve_release, assurance]
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     environment: Production
