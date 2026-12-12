@@ -67,7 +67,9 @@ jobs:
         shell: bash
         run: |
           dotnet tool install --global minver-cli
-          npx --yes playwright@1.65.2 install --with-deps chromium
+          # Install the pinned CLI without lifecycle scripts instead of letting npx fetch and run it on demand.
+          npm install --global --ignore-scripts playwright@1.65.2
+          playwright install --with-deps chromium
       - name: Build and verify the documentation image
         shell: pwsh
         run: ./.docfx/TestDocfxImage.ps1 -Build -Platform linux/amd64
