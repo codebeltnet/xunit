@@ -38,7 +38,7 @@ public class BootstrapperMinimalWorkerApplicationTestTest : ApplicationTest<Boot
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="1ec9196292addaca42a7eef1"><a href="~/run-actions/1ec9196292addaca42a7eef1/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/1ec9196292addaca42a7eef1/docker.ps1" data-transport="docker">View Docker Script</a><p>Runs the pinned repository test <code>Codebelt.Extensions.Xunit.Hosting.BootstrapperMinimalWorkerApplicationTestTest.ShouldBootstrapMinimalWorkerProgram</code>.</p><p>The scripts run this test in its original application and test projects.</p></div>
+<div class="docfx-run-actions" data-example-id="d685b5e479bc44b9fa3614e7"><a href="~/run-actions/d685b5e479bc44b9fa3614e7/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/d685b5e479bc44b9fa3614e7/docker.ps1" data-transport="docker">View Docker Script</a><p>Runs the pinned repository test <code>Codebelt.Extensions.Xunit.Hosting.BootstrapperMinimalWorkerApplicationTestTest.ShouldBootstrapMinimalWorkerProgram</code>.</p><p>The scripts run this test in its original application and test projects.</p></div>
 <!-- docfx-run-actions:end -->
 
 To reproduce this exact test without assembling its multi-project context, run either complete PowerShell 7 option below. Each script downloads the same pinned repository revision and runs the maintained test without creating a substitute application or changing its assertions; the test verifies one passed result and checks the runner report for the exact test name.

@@ -92,7 +92,7 @@
     },
     {
       "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.ManagedWebApplicationFixture`1",
-      "sourceSha256": "8A75CECB985C8FCE6F9C0C1211311D40867D82B83ED060008D75E7A3F963EFE3",
+      "sourceSha256": "1EB0DE600B7E3E672B992FFFBA5E3EB4CCA91E11E5015FC2645184FA53DFC366",
       "repository": "codebeltnet/xunit",
       "commit": "84b13767cb9484f8f3a36a71875662edfdb3e511",
       "project": "test/Codebelt.Extensions.Xunit.Hosting.AspNetCore.FunctionalTests/Codebelt.Extensions.Xunit.Hosting.AspNetCore.FunctionalTests.csproj",
