@@ -24,7 +24,7 @@ $work = [IO.Directory]::CreateTempSubdirectory('xunit-docfx-gate-').FullName
 $server = $null
 Push-Location $repoRoot
 try {
-    if (!$Image) { $Image = "xunit-docfx:$(minver -i -t v -v w)" }
+    if (-not $Image) { $Image = "xunit-docfx:$(minver -i -t v -v w)" }
     if ($Build) {
         Write-Host 'Build'
         $status = git status --porcelain --untracked-files=all
@@ -33,7 +33,7 @@ try {
         & (Join-Path $PSScriptRoot 'BuildDocfxImage.ps1') -Platform $Platform
         Write-Host "  build completed in $([int]$timer.Elapsed.TotalSeconds) seconds"
         Assert-That ((@($status) -join "`n") -ceq (@(git status --porcelain --untracked-files=all) -join "`n")) 'working tree is unchanged by the build'
-        Assert-That (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'run-actions'))) 'generated run-actions directory is removed'
+        Assert-That (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'run-actions'))) 'generated run-actions directory is removed'
         $after = @(Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'docfx-input-*'; Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'xunit-docfx-tools-*').Name
         Assert-That ((@($temp) -join ',') -ceq (@($after) -join ',')) 'staging and tool directories are removed'
     }
@@ -121,7 +121,7 @@ try {
     Assert-That ($mismatches.Count -eq 0) "served run-action scripts match the manifest $($mismatches -join ', ')"
     Assert-That ((Get-Page '/public/run-actions.js').Status -eq 200) 'run-action toolbar module'
 
-    if (!$SkipLayout) {
+    if (-not $SkipLayout) {
         Write-Host 'Responsive layout (390, 768 and 1280 px)'
         Invoke-WebRequest $layoutTest -OutFile "$work/Test-Layout.cs"
         $base = "$origin/api/Codebelt.Extensions.Xunit.Hosting.AspNetCore"

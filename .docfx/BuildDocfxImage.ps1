@@ -28,7 +28,7 @@ try {
     # Directory.Build.props assigns SkipSignAssembly and gates SignAssembly on CI/author identity, so pass both
     # as explicit MSBuild properties to make metadata generation follow the availability of the signing key.
     & "$tools/docfx/tools/Build-FrameworkViewImage.ps1" -Builder $id -Image "xunit-docfx:$version" -Platform $Platform `
-        -Include $inputs -Properties @{ SignAssembly = "$signed"; SkipSignAssembly = "$(!$signed)" }
+        -Include $inputs -Properties @{ SignAssembly = "$signed"; SkipSignAssembly = "$(-not $signed)" }
 }
 finally {
     if ($tools) { Remove-Item -LiteralPath $tools -Recurse -Force -ErrorAction Ignore }
