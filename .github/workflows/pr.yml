@@ -1,0 +1,83 @@
+name: PR Flow
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_mac_tests:
+        type: boolean
+        description: Run the macOS test matrix despite the additional cost and runtime.
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verification:
+    name: PR proof
+    uses: ./.github/workflows/verify.yml
+    with:
+      run-mac-tests: ${{ github.event_name == 'workflow_dispatch' && inputs.run_mac_tests }}
+    permissions:
+      contents: read
+      security-events: write
+    secrets:
+      GCP_TOKEN: ${{ secrets.GCP_TOKEN }}
+      GCP_BUCKETNAME: ${{ secrets.GCP_BUCKETNAME }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  docfx_validation:
+    name: DocFX run-actions and framework views
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # MinVer and DocFX source links need the history and tags
+      - name: Install .NET
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: 10.0.x
+      - name: Verify deterministic run-action scripts
+        shell: pwsh
+        run: |
+          & ./.docfx/BuildRunActions.ps1
+          & ./.docfx/TestRunActions.ps1 -CheckDeterminism
+      - name: Install MinVer and Chromium
+        shell: bash
+        run: |
+          dotnet tool install --global minver-cli
+          # Install the pinned CLI without lifecycle scripts instead of letting npx fetch and run it on demand.
+          npm install --global --ignore-scripts playwright@1.65.2
+          playwright install --with-deps chromium
+      - name: Build and verify the documentation image
+        shell: pwsh
+        run: ./.docfx/TestDocfxImage.ps1 -Build -Platform linux/amd64
+
+  pr_quality_gate:
+    if: ${{ always() }}
+    name: PR quality gate
+    needs: [verification, docfx_validation]
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Evaluate PR proof
+        shell: bash
+        env:
+          VERIFICATION_RESULT: ${{ needs.verification.result }}
+          DOCFX_VALIDATION_RESULT: ${{ needs.docfx_validation.result }}
+        run: |
+          if [[ "$VERIFICATION_RESULT" != "success" ]]; then
+            echo "::error::PR verification finished with '$VERIFICATION_RESULT'."
+            exit 1
+          fi
+          if [[ "$DOCFX_VALIDATION_RESULT" != "success" ]]; then
+            echo "::error::DocFX run-actions validation finished with '$DOCFX_VALIDATION_RESULT'."
+            exit 1
+          fi

@@ -14,7 +14,7 @@ This repository is part of the Codebelt .NET library estate. The instructions be
 - `src/` contains production projects.
 - `test/` contains xUnit v3 test projects.
 - `Codebelt.Extensions.Xunit.slnx` is the solution used for local development.
-- `.github/workflows/ci-pipeline.yml` is the CI workflow and the authority for the test matrix.
+- `.github/workflows/verify.yml` is the CI workflow and the authority for the test matrix.
 - `testenvironments.json` declares the supported `WSL-Ubuntu`, `Docker-Ubuntu (net10.0)`, and `Docker-Ubuntu (net11.0)` test environments.
 
 ## Build

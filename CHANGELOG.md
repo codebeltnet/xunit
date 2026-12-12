@@ -7,6 +7,23 @@ For more details, please refer to `PackageReleaseNotes.txt` on a per assembly ba
 > [!NOTE]
 > Changelog entries prior to version 8.4.0 was migrated from previous versions of Cuemon.Extensions.Xunit, Cuemon.Extensions.Xunit.Hosting, and Cuemon.Extensions.Xunit.Hosting.AspNetCore.
 
+## [13.0.1] - 2026-12-12
+
+This is a service update that focuses on package dependencies and the API documentation site, which now offers native per-framework views of the public API.
+
+### Added
+
+- Framework views in the API documentation for .NET 11, .NET 10 and .NET Standard 2.0, with .NET 11 as the default view; links and the framework selector keep the chosen framework and fall back to the first framework that contains the requested page,
+- A NuGet packages page in the documentation site that lists the four Codebelt.Extensions.Xunit packages.
+
+### Changed
+
+- Updated `Codebelt.Bootstrapper.Console`, `Codebelt.Bootstrapper.Web`, and `Codebelt.Bootstrapper.Worker` from 5.2.3 to 6.0.0; `Codebelt.Extensions.BenchmarkDotNet.Console` from 1.3.5 to 2.0.0; `Cuemon.Core`, `Cuemon.Extensions.AspNetCore`, and `Cuemon.Extensions.IO` from 11.0.0 to 11.0.1; and `SonarAnalyzer.CSharp` from 10.35.0.4138 to 10.38.0.16364,
+- Updated `xunit.v3`, `xunit.v3.assert`, `xunit.v3.extensibility.core`, and `xunit.v3.runner.console` from 4.0.3 to 4.0.4; `xunit.runner.visualstudio` from 4.0.1 to 4.0.2; `Microsoft.NET.Test.Sdk` from 18.11.1 to 18.13.0; and `Microsoft.Testing.Extensions.HangDump` from 2.5.2 to 2.5.3,
+- Updated `Microsoft.Extensions.Configuration`, `Microsoft.Extensions.Configuration.EnvironmentVariables`, `Microsoft.Extensions.Configuration.FileExtensions`, `Microsoft.Extensions.Configuration.Json`, `Microsoft.Extensions.Hosting`, and `Microsoft.AspNetCore.TestHost` from 10.0.15 to 10.0.16 for .NET 10 and .NET Standard and from 11.0.0 to 11.0.1 for .NET 11, and `Microsoft.Bcl.AsyncInterfaces` from 10.0.15 to 10.0.16 for .NET Standard,
+- Refreshed the hosting and ASP.NET Core API examples and their runnable Native and Docker scripts,
+- The documentation image is built with the shared `codebeltnet/docfx` builder, which replaces the repository's own Dockerfile and NGINX configuration.
+
 ## [13.0.0] - 2026-11-11
 
 This is a major release that adds .NET 11 targets and removes .NET 9 targets. It also adds priority-based test method ordering, updates dependencies and test infrastructure, and fixes deferred host cancellation, host-abort handling, and documentation asset caching.
@@ -605,6 +622,7 @@ This major release is first and foremost focused on ironing out any wrinkles tha
 
 
 
+[13.0.1]: https://github.com/codebeltnet/xunit/compare/v13.0.0...v13.0.1
 [13.0.0]: https://github.com/codebeltnet/xunit/compare/v12.0.2...v13.0.0
 [12.0.2]: https://github.com/codebeltnet/xunit/compare/v12.0.1...v12.0.2
 [12.0.1]: https://github.com/codebeltnet/xunit/compare/v12.0.0...v12.0.1
