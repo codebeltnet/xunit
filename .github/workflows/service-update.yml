@@ -7,39 +7,43 @@ on:
     inputs:
       source_repo:
         description: 'Triggering source repo name (e.g. cuemon)'
-        required: false
-        default: ''
+        required: true
       source_version:
         description: 'Version released by source (e.g. 10.3.0)'
-        required: false
-        default: ''
+        required: true
       dry_run:
         type: boolean
         description: 'Dry run — show changes but do not commit or open PR'
         default: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+
+concurrency:
+  group: xunit-service-update
+  cancel-in-progress: false
 
 jobs:
   service-update:
-    runs-on: ubuntu-24.04
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-          fetch-tags: true
+          persist-credentials: false
 
       - name: Resolve trigger inputs
         id: trigger
+        env:
+          SOURCE: ${{ github.event.client_payload.source_repo || inputs.source_repo }}
+          VERSION: ${{ github.event.client_payload.source_version || inputs.source_version }}
         run: |
-          SOURCE="${{ github.event.client_payload.source_repo || github.event.inputs.source_repo }}"
-          VERSION="${{ github.event.client_payload.source_version || github.event.inputs.source_version }}"
-          echo "source=$SOURCE"   >> $GITHUB_OUTPUT
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          [[ "$SOURCE" =~ ^[a-zA-Z0-9._-]+$ && "$VERSION" =~ ^[a-zA-Z0-9.+-]+$ ]] || exit 1
+          echo "source=$SOURCE" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Determine new version for this repo
         id: newver
@@ -118,12 +122,14 @@ jobs:
           PY
 
       - name: Generate codebelt-aicia token
+        if: inputs.dry_run != true
         id: app-token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         with:
           app-id: ${{ vars.CODEBELT_AICIA_APP_ID }}
           private-key: ${{ secrets.CODEBELT_AICIA_PRIVATE_KEY }}
-          owner: codebeltnet
+          permission-contents: write
+          permission-pull-requests: write
 
       - name: Bump NuGet packages
         run: python3 .github/scripts/bump-nuget.py
@@ -136,6 +142,7 @@ jobs:
           NEW="${{ steps.newver.outputs.new }}"
           for f in .nuget/*/PackageReleaseNotes.txt; do
             [ -f "$f" ] || continue
+            grep -Fxq "Version: $NEW" "$f" && continue
             case "$f" in
               .nuget/Codebelt.Extensions.Xunit.App/*|.nuget/Codebelt.Extensions.Xunit.Hosting.AspNetCore/*)
                 AVAILABILITY=.docfx/includes/availability-modern.md ;;
@@ -200,10 +207,23 @@ jobs:
           git config user.name  "codebelt-aicia[bot]"
           git config user.email "codebelt-aicia[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
-          git add -A
+          git add Directory.Packages.props CHANGELOG.md .nuget/*/PackageReleaseNotes.txt
           git diff --cached --quiet && echo "Nothing changed - skipping PR." && exit 0
-          git commit -m "V${NEW}/service update"
-          git push origin "$BRANCH"
+          git commit -m "📦 V${NEW}/service update"
+          gh auth setup-git
+          if git show-ref --verify --quiet "refs/remotes/origin/$BRANCH"; then
+            if ! git diff --quiet "origin/$BRANCH" HEAD; then
+              echo "::error::$BRANCH already contains different changes. Reconcile them through its PR."
+              exit 1
+            fi
+            existing="$(gh pr list --base main --head "$BRANCH" --json url --jq '.[0].url // empty')"
+            if [[ -n "$existing" ]]; then
+              echo "Service update already open at $existing"
+              exit 0
+            fi
+          else
+            git push origin "$BRANCH"
+          fi
 
           echo "This is a service update that focuses on package dependencies." > pr_body.txt
           echo "" >> pr_body.txt
