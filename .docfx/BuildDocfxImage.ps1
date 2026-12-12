@@ -1,48 +1,37 @@
-#requires -Version 7.0
-# Builds the framework-view documentation image with the shared codebeltnet/docfx builder.
-# Generated site, NGINX configuration and logs are written to .bot/docfx (ignored by Git).
+#requires -Version 7.3
+# Builds the framework-view documentation image with the shared codebeltnet/docfx builder and its
+# orchestration script. Generated site, NGINX configuration and logs are written to .bot/docfx (ignored by Git).
+[CmdletBinding()]
+param([string] $Platform = 'linux/amd64,linux/arm64')
 $ErrorActionPreference = 'Stop'
-
-function Invoke-Checked {
-    $command, $arguments = $args
-    & $command @arguments
-    if ($LASTEXITCODE -ne 0) { throw "$command failed with exit code $LASTEXITCODE." }
-}
+$PSNativeCommandUseErrorActionPreference = $true
 
 $builder = 'codebeltnet/docfx:2'
-$repoRoot = Split-Path -Parent $PSScriptRoot
-$outputRoot = Join-Path $repoRoot '.bot/docfx'
-$work = Join-Path ([IO.Path]::GetTempPath()) "xunit-docfx-$([Guid]::NewGuid().ToString('N'))"
-
-Push-Location $repoRoot
+$tools = $null
+Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
-    $version = Invoke-Checked minver -i -t v -v w
-    New-Item -ItemType Directory -Path $work, $outputRoot -Force | Out-Null
-
-    # Stage authored inputs (no host bin/obj) plus generated run-action scripts, the ignored NuGet page and the signing key.
+    $version = minver -i -t v -v w
     & (Join-Path $PSScriptRoot 'BuildRunActions.ps1')
-    $inputs = @(Invoke-Checked git -c core.quotePath=false ls-files --cached --others --exclude-standard) + '.docfx/run-actions'
+    # Ignored inputs are staged explicitly; Git metadata, tracked and untracked files are staged by the engine.
+    $inputs = @('.docfx/run-actions')
     $signed = Test-Path -LiteralPath xunit.snk -PathType Leaf
     if ($signed) { $inputs += 'xunit.snk' }
-    [IO.File]::WriteAllText("$work/inputs.txt", (@($inputs | Where-Object { Test-Path -LiteralPath $_ }) -join "`n"))
-    Push-Location $work # a relative archive path keeps tar from treating "C:" as a remote host
-    try { Invoke-Checked tar -cf inputs.tar -C $repoRoot -T "$work/inputs.txt" } finally { Pop-Location }
 
-    Invoke-Checked docker pull -q $builder
-    Invoke-Checked docker run --rm -e "SkipSignAssembly=$(!$signed)" `
-        --mount "type=bind,source=$work,target=/work" `
-        --mount "type=bind,source=$outputRoot,target=/out" $builder sh -ec (@(
-            'mkdir /workspace && tar -xf /work/inputs.tar -C /workspace && cd /workspace'
-            'pwsh -NoProfile -File /opt/docfx/framework-views/Build-DocfxFrameworkViews.ps1 -OutputRoot /out'
-            'cp /opt/docfx/framework-views/framework-views.Dockerfile /work/'
-        ) -join ' && ')
+    # Extract and run the same image ID so a floating tag refresh cannot change the builder mid-build.
+    docker pull --quiet $builder
+    $id = docker image inspect --format '{{.Id}}' $builder
+    $tools = [IO.Directory]::CreateTempSubdirectory('xunit-docfx-tools-').FullName
+    $container = docker create $id
+    try { docker cp "${container}:/opt/docfx" $tools }
+    finally { docker rm $container | Out-Null }
 
-    # BuildKit reads <Dockerfile>.dockerignore, keeping the context to site/ and nginx.conf.
-    Set-Content -LiteralPath "$work/framework-views.Dockerfile.dockerignore" -Value '*', '!site/', '!nginx.conf'
-    Invoke-Checked docker buildx build -t "xunit-docfx:$version" --platform 'linux/arm64,linux/amd64' --load `
-        -f "$work/framework-views.Dockerfile" $outputRoot
+    # Directory.Build.props assigns SkipSignAssembly and gates SignAssembly on CI/author identity, so pass both
+    # as explicit MSBuild properties to make metadata generation follow the availability of the signing key.
+    & "$tools/docfx/tools/Build-FrameworkViewImage.ps1" -Builder $id -Image "xunit-docfx:$version" -Platform $Platform `
+        -Include $inputs -Properties @{ SignAssembly = "$signed"; SkipSignAssembly = "$(!$signed)" }
 }
 finally {
-    Remove-Item -LiteralPath $work, (Join-Path $PSScriptRoot 'run-actions') -Recurse -Force -ErrorAction Ignore
+    if ($tools) { Remove-Item -LiteralPath $tools -Recurse -Force -ErrorAction Ignore }
+    Remove-Item -LiteralPath (Join-Path $PSScriptRoot 'run-actions') -Recurse -Force -ErrorAction Ignore
     Pop-Location
 }
