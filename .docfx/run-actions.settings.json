@@ -496,6 +496,45 @@
       }
     },
     {
+      "uid": "Codebelt.Extensions.Xunit.StringExtensions",
+      "sourceSha256": "4C52346E4FBB77401305C93DA31E21FFA13BF4668992A5328B65F1A86D4795DE",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net48",
+        "dependsOn": [
+          "Codebelt.Extensions.Xunit@13.0.0",
+          "xunit.v3@4.0.3"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Xunit.StringExtensions.ReplaceLineEndings(System.String)",
+      "sourceSha256": "6A4A258F7F93C47ED12136EF5DDE9B47286D4185F0438A4B752B6B21B597237F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net48",
+        "dependsOn": [
+          "Codebelt.Extensions.Xunit@13.0.0",
+          "xunit.v3@4.0.3"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Xunit.StringExtensions.ReplaceLineEndings(System.String,System.String)",
+      "sourceSha256": "C160B72FD81A3D7C504ECBEDDE4BF610D196029ADA835E891C238AA9351E72B9",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net48",
+        "dependsOn": [
+          "Codebelt.Extensions.Xunit@13.0.0",
+          "xunit.v3@4.0.3"
+        ]
+      }
+    },
+    {
       "uid": "Codebelt.Extensions.Xunit.TestOutputHelperExtensions",
       "sourceSha256": "BE11774854DE0AF823285BDCAD5BF6B02FD6CFF9D1673B10C6F0CE3D043E5799",
       "manifest": {

@@ -206,6 +206,27 @@
       }
     },
     {
+      "id": "1a685634a86cc1360e65f862",
+      "exampleId": "Codebelt.Extensions.Xunit.StringExtensions.ReplaceLineEndings(System.String,System.String)#1",
+      "uid": "Codebelt.Extensions.Xunit.StringExtensions.ReplaceLineEndings(System.String,System.String)",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net48",
+        "dependsOn": [
+          "Codebelt.Extensions.Xunit@13.0.0",
+          "xunit.v3@4.0.3"
+        ],
+        "source": "using Codebelt.Extensions.Xunit;\nusing Xunit;\n\nnamespace Example.Tests;\n\npublic class CustomLineEndingsTest : Test\n{\n    public CustomLineEndingsTest(ITestOutputHelper output) : base(output) { }\n\n    [Fact]\n    public void ShouldReplaceEveryLineEndingWithPipe()\n    {\n        var text = \"first\\r\\nsecond\\nthird\\rfourth\";\n\n        var normalized = text.ReplaceLineEndings(\"|\");\n\n        Assert.Equal(\"first|second|third|fourth\", normalized);\n    }\n}"
+      }
+    },
+    {
       "id": "1e869fe39c4833386733c21f",
       "exampleId": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.MinimalWebHostTestFactory#1",
       "uid": "Codebelt.Extensions.Xunit.Hosting.AspNetCore.MinimalWebHostTestFactory",
@@ -255,6 +276,27 @@
           "Microsoft.AspNetCore.App"
         ],
         "source": "using Codebelt.Extensions.Xunit.Hosting.AspNetCore;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\nusing Xunit;\n\nnamespace WebFixtureTests;\n\npublic class WebHostIntegrationTest\n{\n    [Fact]\n    public void HostShouldBeStarted()\n    {\n        using var fixture = new BlockingManagedWebHostFixture();\n        using var app = WebHostTestFactory.Create(hostFixture: fixture);\n\n        Assert.True(fixture.HasValidState());\n        var lifetime = app.Host.Services.GetRequiredService<IHostApplicationLifetime>();\n        Assert.True(lifetime.ApplicationStarted.IsCancellationRequested);\n    }\n}"
+      }
+    },
+    {
+      "id": "2ac9ae19d23c74b7013e9d7b",
+      "exampleId": "Codebelt.Extensions.Xunit.StringExtensions.ReplaceLineEndings(System.String)#1",
+      "uid": "Codebelt.Extensions.Xunit.StringExtensions.ReplaceLineEndings(System.String)",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net48",
+        "dependsOn": [
+          "Codebelt.Extensions.Xunit@13.0.0",
+          "xunit.v3@4.0.3"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Xunit;\nusing Xunit;\n\nnamespace Example.Tests;\n\npublic class DefaultLineEndingsTest : Test\n{\n    public DefaultLineEndingsTest(ITestOutputHelper output) : base(output) { }\n\n    [Fact]\n    public void ShouldReplaceCrAndLfWithEnvironmentNewLine()\n    {\n        var text = \"alpha\\rbeta\\n\";\n\n        var normalized = text.ReplaceLineEndings();\n\n        Assert.Equal(\"alpha\" + Environment.NewLine + \"beta\" + Environment.NewLine, normalized);\n    }\n}"
       }
     },
     {
@@ -491,6 +533,27 @@
           "xunit.v3@4.0.3"
         ],
         "source": "using Codebelt.Extensions.Xunit.Hosting;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\nusing Xunit;\n\nnamespace HostFixtureTests;\n\npublic class MinimalWorkerTest : MinimalHostTest<ManagedMinimalHostFixture>\n{\n    public MinimalWorkerTest(ManagedMinimalHostFixture hostFixture, ITestOutputHelper output) : base(hostFixture, output)\n    {\n    }\n\n    protected override void ConfigureHost(IHostApplicationBuilder hb)\n    {\n        hb.Services.AddSingleton<MetricsTracker>();\n        hb.Services.AddXunitTestLogging();\n    }\n\n    [Fact]\n    public void Host_ShouldNotBeNull()\n    {\n        Assert.NotNull(Host);\n        var lifetime = Host.Services.GetRequiredService<IHostApplicationLifetime>();\n        Assert.True(lifetime.ApplicationStarted.IsCancellationRequested);\n        Assert.Same(\n            Host.Services.GetRequiredService<MetricsTracker>(),\n            Host.Services.GetRequiredService<MetricsTracker>());\n    }\n}\n\npublic class MetricsTracker;"
+      }
+    },
+    {
+      "id": "711a77f22619acdb184e6f07",
+      "exampleId": "Codebelt.Extensions.Xunit.StringExtensions#1",
+      "uid": "Codebelt.Extensions.Xunit.StringExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net48",
+        "dependsOn": [
+          "Codebelt.Extensions.Xunit@13.0.0",
+          "xunit.v3@4.0.3"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Xunit;\nusing Xunit;\n\nnamespace Example.Tests;\n\npublic class LineEndingsTest : Test\n{\n    public LineEndingsTest(ITestOutputHelper output) : base(output) { }\n\n    [Fact]\n    public void ShouldNormalizeMixedLineEndings()\n    {\n        var text = \"first\\r\\nsecond\\nthird\";\n\n        var normalized = text.ReplaceLineEndings();\n\n        Assert.Equal(\"first\" + Environment.NewLine + \"second\" + Environment.NewLine + \"third\", normalized);\n    }\n}"
       }
     },
     {
