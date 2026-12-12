@@ -50,6 +50,28 @@ jobs:
             echo "build-switches=" >> "$GITHUB_OUTPUT"
           fi
 
+  docfx:
+    name: docfx-regression
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # MinVer and DocFX source links need the history and tags
+      - name: Install .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Install MinVer and Chromium
+        shell: bash
+        run: |
+          dotnet tool install --global minver-cli
+          npx --yes playwright@1.65.2 install --with-deps chromium
+      - name: Build and verify the documentation image
+        shell: pwsh
+        run: ./.docfx/TestDocfxImage.ps1 -Build -Platform linux/amd64
+
   build:
     name: call-build
     needs: [init]
