@@ -51,7 +51,13 @@ try {
         }
     }
     for ($i = 0; ; $i++) {
-        try { if ((Get-Page '/').Status -eq 200) { break } } catch { if ($i -ge 50) { throw } }
+        try {
+            $status = (Get-Page '/').Status
+            if ($status -eq 200) { break }
+            throw "GET $origin/ returned HTTP $status during startup. Expected HTTP 200."
+        } catch {
+            if ($i -ge 50) { throw }
+        }
         Start-Sleep -Milliseconds 200
     }
 
