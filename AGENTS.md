@@ -22,7 +22,7 @@ A .NET library providing extensions for xUnit v3 testing framework. Supports mul
 - Test TFMs: `net11.0;net10.0` on Linux; adds `net48` on Windows where applicable.
 - Benchmark TFMs: `net11.0;net10.0;netstandard2.0`.
 - Central package management via `Directory.Packages.props` (`ManagePackageVersionsCentrally=true`).
-- CI runs on Linux (ubuntu-24.04) and Windows (windows-2025), both X64 and ARM64.
+- CI runs on Linux (ubuntu-26.04) and Windows (windows-2025), both X64 and ARM64.
 - TFM compatibility is mandatory: proposals and code changes must work for all source TFMs. Do not assume `net10.0`/`net11.0` APIs exist in `netstandard2.0`; use conditional compilation (`#if NET10_0_OR_GREATER`) or compatible fallbacks where needed.
 
 ## Build Commands
@@ -225,7 +225,7 @@ Refactoring always requires 100% unit test coverage of the functionality being r
 
 - Assembly signing uses `xunit.snk` (skip for external builds)
 - MinVer handles versioning based on Git tags
-- MTP coverage uses `Codebelt.Coverlet.MTP` and emits OpenCover under TestResults through the reusable test workflow referenced in `.github/workflows/ci-pipeline.yml`.
+- MTP coverage uses `Codebelt.Coverlet.MTP` and emits OpenCover under TestResults through the reusable test workflow referenced in `.github/workflows/verify.yml`.
 - SonarCloud and CodeQL analysis enabled
 
 ## Release Notes
