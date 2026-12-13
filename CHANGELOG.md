@@ -7,22 +7,35 @@ For more details, please refer to `PackageReleaseNotes.txt` on a per assembly ba
 > [!NOTE]
 > Changelog entries prior to version 8.4.0 was migrated from previous versions of Cuemon.Extensions.Xunit, Cuemon.Extensions.Xunit.Hosting, and Cuemon.Extensions.Xunit.Hosting.AspNetCore.
 
-## [13.0.1] - 2026-12-12
+## [13.0.1] - 2026-12-14
 
-This is a service update that focuses on package dependencies and the API documentation site, which now offers native per-framework views of the public API.
+This is a patch release that contains no breaking changes: it updates package dependencies and reworks the API documentation site, which now offers framework views, a NuGet packages page, and refreshed examples, while the package source code is unchanged.
 
 ### Added
 
-- Framework views in the API documentation for .NET 11, .NET 10 and .NET Standard 2.0, with .NET 11 as the default view; links and the framework selector keep the chosen framework and fall back to the first framework that contains the requested page,
-- A NuGet packages page in the documentation site that lists the four Codebelt.Extensions.Xunit packages.
+- Framework views in the API documentation for .NET 11, .NET 10 and .NET Standard 2.0, with .NET 11 as the default view; a page that is missing from the selected view redirects to the default view or to the view that contains it,
+- A NuGet packages page in the documentation site that lists the four Codebelt.Extensions.Xunit packages,
+- An API documentation page for `StringExtensions` with an example that normalizes mixed line endings,
+- A regression gate for the documentation image that checks the framework views, redirects, NuGet page, run-action assets and responsive layout,
+- A validation script for the documentation run actions that checks the manifest, Markdown references, generated scripts and rendered site output.
 
 ### Changed
 
 - Updated `Codebelt.Bootstrapper.Console`, `Codebelt.Bootstrapper.Web`, and `Codebelt.Bootstrapper.Worker` from 5.2.3 to 6.0.0; `Codebelt.Extensions.BenchmarkDotNet.Console` from 1.3.5 to 2.0.0; `Cuemon.Core`, `Cuemon.Extensions.AspNetCore`, and `Cuemon.Extensions.IO` from 11.0.0 to 11.0.1; and `SonarAnalyzer.CSharp` from 10.35.0.4138 to 10.38.0.16364,
 - Updated `xunit.v3`, `xunit.v3.assert`, `xunit.v3.extensibility.core`, and `xunit.v3.runner.console` from 4.0.3 to 4.0.4; `xunit.runner.visualstudio` from 4.0.1 to 4.0.2; `Microsoft.NET.Test.Sdk` from 18.11.1 to 18.13.0; and `Microsoft.Testing.Extensions.HangDump` from 2.5.2 to 2.5.3,
 - Updated `Microsoft.Extensions.Configuration`, `Microsoft.Extensions.Configuration.EnvironmentVariables`, `Microsoft.Extensions.Configuration.FileExtensions`, `Microsoft.Extensions.Configuration.Json`, `Microsoft.Extensions.Hosting`, and `Microsoft.AspNetCore.TestHost` from 10.0.15 to 10.0.16 for .NET 10 and .NET Standard and from 11.0.0 to 11.0.1 for .NET 11, and `Microsoft.Bcl.AsyncInterfaces` from 10.0.15 to 10.0.16 for .NET Standard,
-- Refreshed the hosting and ASP.NET Core API examples and their runnable Native and Docker scripts,
-- The documentation image is built with the shared `codebeltnet/docfx` builder, which replaces the repository's own Dockerfile and NGINX configuration.
+- Refreshed the hosting and ASP.NET Core API examples, with run-action links and generated Native and Docker scripts for each example,
+- The API reference is generated from each project's own target frameworks instead of being pinned to .NET 10,
+- The documentation image is built through the shared `codebeltnet/docfx` builder, which supplies the framework views and NGINX configuration,
+- Replaced the single CI pipeline with PR, verification, release, deployment, prerelease, and assurance workflows; NuGet.org publication runs in a protected job bound to the release commit, and documentation deployment is separated from it,
+- The expected NuGet package IDs are derived from the solution's packable projects instead of a hand-maintained list,
+- Workflows use least-privilege permissions, trusted actions follow their major tags, and the OpenSSF scorecard action is pinned to its v2.6.0 commit,
+- Updated the contributor guide, `AGENTS.md`, and the README badge to reference the PR and verification workflows.
+
+### Removed
+
+- The repository's own DocFX Dockerfile and NGINX configuration, which the shared documentation image builder replaces,
+- The single `ci-pipeline.yml` workflow, which is replaced by the PR, verification, release, deployment, prerelease, and assurance workflows.
 
 ## [13.0.0] - 2026-11-11
 
