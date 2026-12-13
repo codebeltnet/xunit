@@ -43,7 +43,7 @@ public class WebApplicationTestTest : WebApplicationTest<ModernProgram, ManagedW
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="4c5e94adccd20cab4da52078"><a href="~/run-actions/4c5e94adccd20cab4da52078/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/4c5e94adccd20cab4da52078/docker.ps1" data-transport="docker">View Docker Script</a><p>Runs the pinned repository test <code>Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebApplicationTestTest.ShouldBootstrapApplication_WhenEntryPointUsesModernProgramPattern</code>.</p><p>The scripts start the maintained ASP.NET Core application through the same fixture and verify its HTTP response.</p></div>
+<div class="docfx-run-actions" data-example-id="07137fbce35a3cd382d219a2"><a href="~/run-actions/07137fbce35a3cd382d219a2/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/07137fbce35a3cd382d219a2/docker.ps1" data-transport="docker">View Docker Script</a><p>Runs the pinned repository test <code>Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebApplicationTestTest.ShouldBootstrapApplication_WhenEntryPointUsesModernProgramPattern</code>.</p><p>The scripts start the maintained ASP.NET Core application through the same fixture and verify its HTTP response.</p></div>
 <!-- docfx-run-actions:end -->
 
 The [maintained web application test](https://github.com/codebeltnet/xunit/blob/84b13767cb9484f8f3a36a71875662edfdb3e511/test/Codebelt.Extensions.Xunit.Hosting.AspNetCore.FunctionalTests/WebApplicationTestTest.cs) uses the managed fixture with a separate ASP.NET Core entry-point assembly.

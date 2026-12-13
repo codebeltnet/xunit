@@ -23,7 +23,7 @@ Use `ApplicationTestFactory.Create<TEntryPoint>` to test an existing worker appl
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="90a8cd444bd08a0115613e58"><a href="~/run-actions/90a8cd444bd08a0115613e58/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/90a8cd444bd08a0115613e58/docker.ps1" data-transport="docker">View Docker Script</a><p>Runs the pinned repository test <code>Codebelt.Extensions.Xunit.Hosting.ApplicationTestFactoryTest.Create_ShouldBootstrapApplication_WhenEntryPointUsesBootstrapperMinimalWorkerProgram</code>.</p><p>The scripts run the maintained worker integration test and verify its registered marker and Development environment.</p></div>
+<div class="docfx-run-actions" data-example-id="72598c656006dbd12fc301e0"><a href="~/run-actions/72598c656006dbd12fc301e0/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/72598c656006dbd12fc301e0/docker.ps1" data-transport="docker">View Docker Script</a><p>Runs the pinned repository test <code>Codebelt.Extensions.Xunit.Hosting.ApplicationTestFactoryTest.Create_ShouldBootstrapApplication_WhenEntryPointUsesBootstrapperMinimalWorkerProgram</code>.</p><p>The scripts run the maintained worker integration test and verify its registered marker and Development environment.</p></div>
 <!-- docfx-run-actions:end -->
 
 The [maintained worker test](https://github.com/codebeltnet/xunit/blob/84b13767cb9484f8f3a36a71875662edfdb3e511/test/Codebelt.Extensions.Xunit.Hosting.FunctionalTests/ApplicationTestFactoryTest.cs) checks the same service resolution and environment against a worker in its own application project.

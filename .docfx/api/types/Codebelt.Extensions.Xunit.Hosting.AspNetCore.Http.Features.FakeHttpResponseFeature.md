@@ -16,7 +16,7 @@ public class ResponseFeatureExample
 {
     public void Demonstrate()
     {
-        var response = new FakeHttpResponseFeature();
+        var response = new FakeHttpResponseFeature { StatusCode = 201 };
         Console.WriteLine(response.StatusCode);
     }
 }
@@ -31,5 +31,5 @@ internal static class RunExample
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="08b911ef79f0b743282e37c9"><a href="~/run-actions/08b911ef79f0b743282e37c9/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/08b911ef79f0b743282e37c9/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="3dec652b1568595c3826d415"><a href="~/run-actions/3dec652b1568595c3826d415/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/3dec652b1568595c3826d415/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

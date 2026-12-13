@@ -42,7 +42,7 @@ Use `WebApplicationTestFactory.Create<TEntryPoint>` to exercise an existing ASP.
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="38b60f4b4c1a588bbefe92f1"><a href="~/run-actions/38b60f4b4c1a588bbefe92f1/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/38b60f4b4c1a588bbefe92f1/docker.ps1" data-transport="docker">View Docker Script</a><p>Runs the pinned repository test <code>Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebApplicationTestFactoryTest.Create_ShouldApplyWebHostConfiguration_WhenWebHostSetupIsProvided</code>.</p><p>The scripts run the maintained integration test, which overrides services and configuration and verifies the results through HTTP endpoints.</p></div>
+<div class="docfx-run-actions" data-example-id="cbf6590cc28369c3c726c833"><a href="~/run-actions/cbf6590cc28369c3c726c833/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/cbf6590cc28369c3c726c833/docker.ps1" data-transport="docker">View Docker Script</a><p>Runs the pinned repository test <code>Codebelt.Extensions.Xunit.Hosting.AspNetCore.WebApplicationTestFactoryTest.Create_ShouldApplyWebHostConfiguration_WhenWebHostSetupIsProvided</code>.</p><p>The scripts run the maintained integration test, which overrides services and configuration and verifies the results through HTTP endpoints.</p></div>
 <!-- docfx-run-actions:end -->
 
 The [maintained factory test](https://github.com/codebeltnet/xunit/blob/84b13767cb9484f8f3a36a71875662edfdb3e511/test/Codebelt.Extensions.Xunit.Hosting.AspNetCore.FunctionalTests/WebApplicationTestFactoryTest.cs) shows how service and configuration overrides reach the application endpoints.
