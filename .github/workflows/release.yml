@@ -672,7 +672,7 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-          for result in "$PREFLIGHT_RESULT" "$PACKAGE_BUILD_RESULT" "$NUGET_RESULT" "$DRAFT_RELEASE_RESULT" "$DOCFX_BUILD_RESULT" "$DOCFX_ASSET_RESULT" "$VERIFICATION_RESULT"; do
+          for result in "$PREFLIGHT_RESULT" "$PRODUCT_BUILD_RESULT" "$PRODUCT_PACK_RESULT" "$NUGET_RESULT" "$DRAFT_RELEASE_RESULT" "$DOCFX_BUILD_RESULT" "$DOCFX_ASSET_RESULT" "$VERIFICATION_RESULT"; do
             if [[ "$result" != success ]]; then
               echo "::error::Release or assurance incomplete. Review the publication status before retrying."
               exit 1
