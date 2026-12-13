@@ -125,7 +125,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout the verified revision
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.sha }}
           path: source
@@ -133,7 +133,7 @@ jobs:
           persist-credentials: false
 
       - name: Checkout the Codebelt DocFX validator
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@v7
         with:
           repository: codebeltnet/agentic
           ref: 85db60044a910e944ccf792dbbb8a33028431e06
