@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      run_mac_tests:
+      run-mac-tests:
         type: boolean
         description: Run the macOS test matrix despite the additional cost and runtime.
         default: false
@@ -21,7 +21,7 @@ jobs:
     name: PR proof
     uses: ./.github/workflows/verify.yml
     with:
-      run-mac-tests: ${{ github.event_name == 'workflow_dispatch' && inputs.run_mac_tests }}
+      run-mac-tests: ${{ github.event_name == 'workflow_dispatch' && inputs.run-mac-tests }}
     permissions:
       contents: read
       security-events: write

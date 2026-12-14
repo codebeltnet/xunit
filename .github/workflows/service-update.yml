@@ -5,13 +5,13 @@ on:
     types: [codebelt-service-update]
   workflow_dispatch:
     inputs:
-      source_repo:
+      source-repo:
         description: 'Triggering source repo name (e.g. cuemon)'
         required: true
-      source_version:
+      source-version:
         description: 'Version released by source (e.g. 10.3.0)'
         required: true
-      dry_run:
+      dry-run:
         type: boolean
         description: 'Dry run — show changes but do not commit or open PR'
         default: false
@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  service-update:
+  service_update:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
 
@@ -38,15 +38,24 @@ jobs:
       - name: Resolve trigger inputs
         id: trigger
         env:
-          SOURCE: ${{ github.event.client_payload.source_repo || inputs.source_repo }}
-          VERSION: ${{ github.event.client_payload.source_version || inputs.source_version }}
+          SOURCE: ${{ github.event.client_payload.source-repo || inputs.source-repo }}
+          VERSION: ${{ github.event.client_payload.source-version || inputs.source-version }}
+          LEGACY_SOURCE: ${{ github.event.client_payload.source_repo }}
+          LEGACY_VERSION: ${{ github.event.client_payload.source_version }}
         run: |
+          set -euo pipefail
+          SOURCE="${SOURCE:-$LEGACY_SOURCE}"
+          VERSION="${VERSION:-$LEGACY_VERSION}"
+          if [[ "$SOURCE" != "${LEGACY_SOURCE:-$SOURCE}" || "$VERSION" != "${LEGACY_VERSION:-$VERSION}" ]]; then
+            echo "::error::Conflicting service update payload keys."
+            exit 1
+          fi
           [[ "$SOURCE" =~ ^[a-zA-Z0-9._-]+$ && "$VERSION" =~ ^[a-zA-Z0-9.+-]+$ ]] || exit 1
-          echo "source=$SOURCE" >> "$GITHUB_OUTPUT"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "source-repo=$SOURCE" >> "$GITHUB_OUTPUT"
+          echo "source-version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Determine new version for this repo
-        id: newver
+        id: new-version
         shell: bash
         run: |
           python3 - <<'PY'
@@ -122,7 +131,7 @@ jobs:
           PY
 
       - name: Generate codebelt-aicia token
-        if: inputs.dry_run != true
+        if: inputs.dry-run != true
         id: app-token
         uses: actions/create-github-app-token@v2
         with:
@@ -134,12 +143,12 @@ jobs:
       - name: Bump NuGet packages
         run: python3 .github/scripts/bump-nuget.py
         env:
-          TRIGGER_SOURCE:  ${{ steps.trigger.outputs.source }}
-          TRIGGER_VERSION: ${{ steps.trigger.outputs.version }}
+          TRIGGER_SOURCE:  ${{ steps.trigger.outputs.source-repo }}
+          TRIGGER_VERSION: ${{ steps.trigger.outputs.source-version }}
 
       - name: Update PackageReleaseNotes.txt
         run: |
-          NEW="${{ steps.newver.outputs.new }}"
+          NEW="${{ steps.new-version.outputs.new }}"
           for f in .nuget/*/PackageReleaseNotes.txt; do
             [ -f "$f" ] || continue
             grep -Fxq "Version: $NEW" "$f" && continue
@@ -184,25 +193,25 @@ jobs:
               f.write(content)
           EOF
         env:
-          NEW_VERSION: ${{ steps.newver.outputs.new }}
+          NEW_VERSION: ${{ steps.new-version.outputs.new }}
 
       # Note: Docker image bumps removed in favor of manual updates
       # The automated selection was picking wrong variants (e.g., mono-* instead of standard)
       # TODO: Move to hosted service for smarter image selection
 
       - name: Show diff (dry run)
-        if: ${{ github.event.inputs.dry_run == 'true' }}
+        if: ${{ inputs.dry-run == true }}
         run: git diff
 
       - name: Create branch and open PR
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+        if: ${{ inputs.dry-run != true }}
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          NEW="${{ steps.newver.outputs.new }}"
-          BRANCH="${{ steps.newver.outputs.branch }}"
-          SOURCE="${{ steps.trigger.outputs.source }}"
-          SRC_VER="${{ steps.trigger.outputs.version }}"
+          NEW="${{ steps.new-version.outputs.new }}"
+          BRANCH="${{ steps.new-version.outputs.branch }}"
+          SOURCE="${{ steps.trigger.outputs.source-repo }}"
+          SRC_VER="${{ steps.trigger.outputs.source-version }}"
 
           git config user.name  "codebelt-aicia[bot]"
           git config user.email "codebelt-aicia[bot]@users.noreply.github.com"
