@@ -37,29 +37,42 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: codebeltnet/git-checkout@v1
         with:
-          persist-credentials: false
-          fetch-depth: 0 # MinVer and DocFX source links need the history and tags
+          ref: ${{ github.sha }}
+      - name: Test DocFX completion policy offline
+        run: bash .github/scripts/test-docfx-completion.sh
       - name: Install .NET
-        uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: 10.0.x
+        uses: codebeltnet/install-dotnet@v3
       - name: Verify deterministic run-action scripts
         shell: pwsh
         run: |
           & ./.docfx/BuildRunActions.ps1
           & ./.docfx/TestRunActions.ps1 -CheckDeterminism
-      - name: Install MinVer and Chromium
+          & ./.docfx/TestFrameworkSearch.ps1
+      - name: Build and verify the multi-platform DocFX OCI artifact
+        uses: codebeltnet/docfx-oci-build@v1
+        with:
+          version: 0.0.0-pr.${{ github.run_id }}
+          revision: ${{ github.sha }}
+          output-path: ${{ runner.temp }}/docfx.oci.tar
+          framework-views: 'true'
+          platforms: linux/amd64,linux/arm64
+      - name: Verify multi-TFM framework views and run-action assets in OCI archive
+        shell: pwsh
+        run: ./.docfx/TestRunActions.ps1 -OciArchivePath "$env:RUNNER_TEMP/docfx.oci.tar"
+      - name: Install Chromium
         shell: bash
         run: |
-          dotnet tool install --global minver-cli
           # Install the pinned CLI without lifecycle scripts instead of letting npx fetch and run it on demand.
           npm install --global --ignore-scripts playwright@1.65.2
           playwright install --with-deps chromium
-      - name: Build and verify the documentation image
+      - name: Serve the verified AMD64 image for routing and layout checks
         shell: pwsh
-        run: ./.docfx/TestDocfxImage.ps1 -Build -Platform linux/amd64
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          docker load --platform linux/amd64 --input "$env:RUNNER_TEMP/docfx.oci.tar"
+          ./.docfx/TestDocfxImage.ps1 -Image "codebelt-docfx:0.0.0-pr.$env:GITHUB_RUN_ID"
 
   pr_quality_gate:
     if: ${{ always() }}
