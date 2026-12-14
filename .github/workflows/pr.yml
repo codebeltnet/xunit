@@ -58,9 +58,7 @@ jobs:
           output-path: ${{ runner.temp }}/docfx.oci.tar
           framework-views: 'true'
           platforms: linux/amd64,linux/arm64
-      - name: Verify multi-TFM framework views and run-action assets in OCI archive
-        shell: pwsh
-        run: ./.docfx/TestRunActions.ps1 -OciArchivePath "$env:RUNNER_TEMP/docfx.oci.tar"
+          verify-run-actions: 'true'
       - name: Install Chromium
         shell: bash
         run: |
