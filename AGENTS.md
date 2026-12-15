@@ -223,6 +223,9 @@ Refactoring always requires 100% unit test coverage of the functionality being r
 
 ## CI/Build Notes
 
+- Use `snake_case` for job IDs, `UPPER_SNAKE_CASE` for environment variables and `kebab-case` for step IDs, workflow and action inputs and outputs, named arguments and environments. Distinguish commit SHAs, run IDs, artifact IDs, release IDs, OCI digests and package hashes.
+- Update declarations, references, output writes, scripts, tests and contributor instructions together. Preserve GitHub fields and published contracts. Confine legacy payload keys to the dispatch boundary and reject conflicting values.
+
 - Assembly signing uses `xunit.snk` (skip for external builds)
 - MinVer handles versioning based on Git tags
 - MTP coverage uses `Codebelt.Coverlet.MTP` and emits OpenCover under TestResults through the reusable test workflow referenced in `.github/workflows/verify.yml`.
